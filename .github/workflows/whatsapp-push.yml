@@ -1,0 +1,81 @@
+name: Notificar commits no WhatsApp
+
+on:
+  push:
+    branches:
+      - "**"
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar detalhes dos commits pela W-API
+        env:
+          WAPI_TOKEN: ${{ secrets.WAPI_TOKEN }}
+          WAPI_INSTANCE_ID: ${{ secrets.WAPI_INSTANCE_ID }}
+          WAPI_GROUP_ID: ${{ secrets.WAPI_GROUP_ID }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+
+          async function main() {
+            const required = ['WAPI_TOKEN', 'WAPI_INSTANCE_ID', 'WAPI_GROUP_ID'];
+            const missing = required.filter((name) => !process.env[name]);
+            if (missing.length) {
+              throw new Error(`Configure os secrets do GitHub: ${missing.join(', ')}`);
+            }
+
+            const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+            const commits = event.commits || [];
+            const base = `📦 *${process.env.REPOSITORY}*\n🌿 Branch: ${process.env.BRANCH}`;
+
+            const notifications = commits.length
+              ? commits.map((commit, index) => {
+                  const files = [
+                    ...(commit.added || []).map((file) => `+ ${file}`),
+                    ...(commit.modified || []).map((file) => `~ ${file}`),
+                    ...(commit.removed || []).map((file) => `- ${file}`),
+                  ];
+                  return [
+                    base,
+                    `\n🧾 Commit ${index + 1}/${commits.length}: ${commit.id}`,
+                    `👤 Autor: ${commit.author?.name || commit.committer?.name || 'desconhecido'}`,
+                    `📅 Data: ${commit.timestamp || 'não informada'}`,
+                    `💬 ${commit.message || '(sem mensagem)'}`,
+                    `📂 Arquivos (${files.length}):`,
+                    ...(files.length ? files : ['(nenhum arquivo listado)']),
+                    `🔗 ${commit.url || event.compare || ''}`,
+                  ].join('\n');
+                })
+              : [[base, '\nPush recebido sem commits listados.', `🔗 ${event.compare || ''}`].join('\n')];
+
+            const endpoint = new URL('https://api.w-api.app/v1/message/send-text');
+            endpoint.searchParams.set('instanceId', process.env.WAPI_INSTANCE_ID);
+
+            for (const message of notifications) {
+              const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                  Authorization: `Bearer ${process.env.WAPI_TOKEN}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ phone: process.env.WAPI_GROUP_ID, message }),
+              });
+              if (!response.ok) {
+                const detail = await response.text();
+                throw new Error(`W-API respondeu ${response.status}: ${detail}`);
+              }
+            }
+          }
+
+          main().catch((error) => {
+            console.error(error.message);
+            process.exitCode = 1;
+          });
+          NODE
