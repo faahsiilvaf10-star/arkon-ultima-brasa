@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# local captures
+_arkon_shot.png
+
+# duplicate build output (root already contains deployable files)
+dist/
+
+# source recovery / editor cache (large, not needed to run the web build)
+_recovered/
+
+# original manus package copies (root already has the deployed build)
+manus-storage/
