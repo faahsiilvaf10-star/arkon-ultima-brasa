@@ -172,25 +172,23 @@ body { color: white; background-color: #0a1428; overflow: hidden; touch-action: 
 	const splash = document.getElementById('splash-overlay');
 	window.__arkonWantsStart = false;
 	window.__arkonTitleReady = false;
+	window.__arkonSplashDone = false;
 
-	function revealTitle() {
-		if (window.__arkonTitleReady) {
-			window.__arkonShowTitle();
-		}
+	function finishSplash() {
+		splash.style.transition = 'opacity 0.5s ease';
+		splash.style.opacity = '0';
+		setTimeout(() => {
+			splash.classList.remove('visible');
+			splash.style.display = 'none';
+			window.__arkonSplashDone = true;
+			if (typeof window.__arkonOnSplashDone === 'function') window.__arkonOnSplashDone();
+		}, 500);
 	}
 
 	function runSplash() {
 		splash.classList.add('visible');
 		splash.style.display = 'flex';
-		setTimeout(() => {
-			splash.style.transition = 'opacity 0.5s ease';
-			splash.style.opacity = '0';
-			setTimeout(() => {
-				splash.classList.remove('visible');
-				splash.style.display = 'none';
-				revealTitle();
-			}, 500);
-		}, 5000);
+		setTimeout(finishSplash, 5000);
 	}
 
 	if (document.readyState === 'loading') {
@@ -201,7 +199,7 @@ body { color: white; background-color: #0a1428; overflow: hidden; touch-action: 
 
 	window.__arkonShowTitle = function () {
 		window.__arkonTitleReady = true;
-		if (splash && splash.classList.contains('visible')) return;
+		if (!window.__arkonSplashDone) return;
 		window.__arkonWantsStart = false;
 		overlay.classList.add('visible');
 		overlay.style.display = 'flex';
@@ -289,19 +287,37 @@ const engine = new Engine(GODOT_CONFIG);
 		initializing = false;
 	}
 
-	const MIN_LOAD_MS = 4500;
+	const MIN_LOAD_MS = 3000;
 	const loadStart = performance.now();
 	let realPct = 0;
 	let shownPct = 0;
 	let engineReady = false;
 	let finished = false;
+	let loadBegan = false;
+	let loadStartVisible = 0;
 
 	statusProgress.max = 100;
 	statusProgress.value = 0;
 
+	window.__arkonOnSplashDone = function () {
+		loadBegan = true;
+		loadStartVisible = performance.now();
+		shownPct = 0;
+		statusProgress.value = 0;
+		loadingLabel.textContent = 'Carregando... 0%';
+	};
+
 	function tickProgress(now) {
 		if (!initializing || finished) return;
-		const timePct = Math.min(100, ((now - loadStart) / MIN_LOAD_MS) * 100);
+		if (!window.__arkonSplashDone) {
+			requestAnimationFrame(tickProgress);
+			return;
+		}
+		if (!loadBegan) {
+			loadBegan = true;
+			loadStartVisible = now;
+		}
+		const timePct = Math.min(100, ((now - loadStartVisible) / MIN_LOAD_MS) * 100);
 		const targetPct = engineReady ? timePct : Math.min(realPct, timePct, 95);
 		shownPct = Math.max(shownPct, targetPct);
 		statusProgress.value = shownPct;
