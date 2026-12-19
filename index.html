@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-	<title>ARKON: A Última Brasa</title>
+	<title>ARKON: A Ãšltima Brasa</title>
 	<style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 img, video { -webkit-user-drag: none; user-drag: none; -webkit-user-select: none; user-select: none; pointer-events: none; }
@@ -139,7 +139,7 @@ body { color: white; background-color: #0a1428; overflow: hidden; touch-action: 
 	<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 </head>
 <body>
-	<canvas id="canvas">Seu navegador não suporta canvas.</canvas>
+	<canvas id="canvas">Seu navegador nÃ£o suporta canvas.</canvas>
 	<div id="status">
 		<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="assets/loading_screen_hd.png" alt="">
 		<progress id="status-progress"></progress>
@@ -248,7 +248,7 @@ body { color: white; background-color: #0a1428; overflow: hidden; touch-action: 
 }());
 	</script>
 	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":41611044,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index.pck?v=41611044","serviceWorker":""};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":41657476,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index.pck?v=41657476","serviceWorker":""};
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
@@ -282,7 +282,7 @@ const engine = new Engine(GODOT_CONFIG);
 	function displayFailureNotice(err) {
 		console.error(err);
 		const msg = err instanceof Error ? err.message : String(err);
-		setStatusNotice('Não foi possível iniciar o jogo.\n' + msg + '\n\nAbra pelo servidor local (play-local.bat) no navegador.');
+		setStatusNotice('NÃ£o foi possÃ­vel iniciar o jogo.\n' + msg + '\n\nAbra pelo servidor local (play-local.bat) no navegador.');
 		setStatusMode('notice');
 		initializing = false;
 	}
