@@ -15,3 +15,7 @@ _recovered/
 
 # original manus package copies (root already has the deployed build)
 manus-storage/
+
+arkon_source/
+_fix*/
+_tmp*/
